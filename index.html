@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday, Elly 🌸</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --lavender: #c9b8e8;
+    --lavender-light: #e8dff8;
+    --lavender-deep: #9b7ec8;
+    --yellow: #f5e6a3;
+    --yellow-warm: #f0d060;
+    --pink: #f4b8c8;
+    --pink-deep: #e8809a;
+    --cream: #fdf8f2;
+    --dark: #2a1f35;
+    --mid: #5a4a6a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark);
+    overflow-x: hidden;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='4' fill='%23c9b8e8' opacity='0.8'/%3E%3C/svg%3E") 10 10, auto;
+  }
+
+  /* ─── ENVELOPE SCREEN ─── */
+  #envelope-screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(145deg, var(--lavender-light) 0%, var(--yellow) 50%, var(--pink) 100%);
+    z-index: 100;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  #envelope-screen.gone {
+    opacity: 0;
+    transform: scale(1.05);
+    pointer-events: none;
+  }
+
+  .envelope-wrap {
+    position: relative;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .envelope {
+    width: 220px; height: 160px;
+    background: white;
+    border-radius: 8px;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(155, 126, 200, 0.25);
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+
+  .envelope:hover { transform: scale(1.04); }
+
+  .envelope-flap {
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 80px;
+    background: var(--lavender);
+    clip-path: polygon(0 0, 50% 55%, 100% 0);
+    border-radius: 8px 8px 0 0;
+    transition: transform 0.5s ease, opacity 0.3s ease;
+    transform-origin: top;
+  }
+
+  .envelope:hover .envelope-flap {
+    transform: rotateX(180deg);
+    opacity: 0.3;
+  }
+
+  .envelope-bottom {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 90px;
+    background: linear-gradient(160deg, var(--lavender-light), var(--pink));
+    clip-path: polygon(0 100%, 50% 30%, 100% 100%);
+    border-radius: 0 0 8px 8px;
+  }
+
+  .envelope-left {
+    position: absolute; top: 0; bottom: 0; left: 0;
+    width: 50%;
+    background: linear-gradient(to right, var(--lavender-light), transparent);
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+  }
+
+  .envelope-right {
+    position: absolute; top: 0; bottom: 0; right: 0;
+    width: 50%;
+    background: linear-gradient(to left, var(--pink), transparent);
+    clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  }
+
+  .envelope-heart {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 2rem;
+    z-index: 2;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.15); }
+  }
+
+  .envelope-label {
+    margin-top: 28px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    color: var(--mid);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  .tap-hint {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--lavender-deep);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* ─── PARTICLES ─── */
+  .particle {
+    position: fixed;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: rise linear forwards;
+    opacity: 0;
+  }
+
+  @keyframes rise {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  #main {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 1s ease 0.4s, transform 1s ease 0.4s;
+    min-height: 100vh;
+  }
+
+  #main.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── HERO ─── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+    padding: 60px 24px;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(201,184,232,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(245,230,163,0.35) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(244,184,200,0.35) 0%, transparent 50%),
+      var(--cream);
+  }
+
+  .floating-deco {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0.25;
+    animation: floatDeco linear infinite;
+  }
+
+  @keyframes floatDeco {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.25; }
+    90% { opacity: 0.25; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 600px;
+  }
+
+  .birthday-tag {
+    display: inline-block;
+    background: var(--lavender);
+    color: var(--mid);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 100px;
+    margin-bottom: 24px;
+    animation: slideDown 0.8s ease 0.6s both;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-name {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 12vw, 6.5rem);
+    font-weight: 600;
+    line-height: 1;
+    margin-bottom: 16px;
+    animation: slideUp 0.9s ease 0.4s both;
+    background: linear-gradient(135deg, var(--lavender-deep), var(--pink-deep), var(--yellow-warm));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: clamp(1.1rem, 3vw, 1.5rem);
+    color: var(--mid);
+    margin-bottom: 48px;
+    animation: slideUp 0.9s ease 0.6s both;
+    line-height: 1.6;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .scroll-hint {
+    animation: slideUp 1s ease 1.2s both;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; color: var(--lavender-deep);
+    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+
+  .scroll-arrow {
+    width: 28px; height: 28px;
+    border-right: 2px solid var(--lavender-deep);
+    border-bottom: 2px solid var(--lavender-deep);
+    transform: rotate(45deg);
+    animation: bounce 1.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: rotate(45deg) translateY(0); }
+    50% { transform: rotate(45deg) translateY(6px); }
+  }
+
+  /* ─── SECTION SHARED ─── */
+  section {
+    padding: 80px 24px;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--lavender-deep);
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--dark);
+    margin-bottom: 40px;
+    line-height: 1.2;
+  }
+
+  /* ─── PHOTO PLACEHOLDERS ─── */
+  .photos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .photo-card {
+    border-radius: 20px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .photo-card:hover {
+    transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(155, 126, 200, 0.2);
+  }
+
+  .photo-card:first-child {
+    grid-column: 1 / -1;
+    aspect-ratio: 16/9;
+  }
+
+  .photo-inner {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    font-size: 0.8rem;
+    color: var(--mid);
+    text-align: center;
+    padding: 20px;
+    transition: background 0.3s ease;
+  }
+
+  .photo-card:nth-child(1) .photo-inner { background: linear-gradient(135deg, var(--lavender-light), var(--lavender)); }
+  .photo-card:nth-child(2) .photo-inner { background: linear-gradient(135deg, var(--yellow), #ffe4a8); }
+  .photo-card:nth-child(3) .photo-inner { background: linear-gradient(135deg, var(--pink), #f9ccd9); }
+  .photo-card:nth-child(4) .photo-inner { background: linear-gradient(135deg, #d4edda, #b8e0c4); }
+
+  .photo-icon { font-size: 2rem; }
+  .photo-caption {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.85rem;
+    color: var(--mid);
+  }
+
+  .photo-upload-hint {
+    font-size: 0.7rem;
+    color: var(--lavender-deep);
+    opacity: 0.7;
+    margin-top: 4px;
+  }
+
+  /* ─── MEMORIES ─── */
+  .memories-section { background: transparent; }
+
+  .memory-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px;
+    margin-bottom: 20px;
+    position: relative;
+    box-shadow: 0 4px 24px rgba(155, 126, 200, 0.08);
+    border: 1px solid rgba(201, 184, 232, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+  }
+
+  .memory-card:hover {
+    transform: translateX(6px);
+    box-shadow: 0 8px 32px rgba(155, 126, 200, 0.15);
+  }
+
+  .memory-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%;
+  }
+
+  .memory-card:nth-child(1)::before { background: var(--lavender-deep); }
+  .memory-card:nth-child(2)::before { background: var(--pink-deep); }
+  .memory-card:nth-child(3)::before { background: var(--yellow-warm); }
+  .memory-card:nth-child(4)::before { background: var(--lavender-deep); }
+  .memory-card:nth-child(5)::before { background: var(--pink-deep); }
+
+  .memory-number {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--lavender-deep);
+    margin-bottom: 8px;
+  }
+
+  .memory-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--dark);
+    line-height: 1.6;
+    margin-bottom: 8px;
+  }
+
+  .memory-emoji {
+    font-size: 1.4rem;
+  }
+
+  /* ─── MUSIC ─── */
+  .music-section {
+    text-align: center;
+  }
+
+  .vinyl {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: conic-gradient(
+      #1a1a2e 0deg, #2a1f35 30deg, #1a1a2e 60deg, #2a1f35 90deg,
+      #1a1a2e 120deg, #2a1f35 150deg, #1a1a2e 180deg, #2a1f35 210deg,
+      #1a1a2e 240deg, #2a1f35 270deg, #1a1a2e 300deg, #2a1f35 330deg, #1a1a2e 360deg
+    );
+    margin: 0 auto 32px;
+    position: relative;
+    animation: spin 4s linear infinite paused;
+    box-shadow: 0 12px 40px rgba(26, 26, 46, 0.3);
+    cursor: pointer;
+    transition: box-shadow 0.3s ease;
+  }
+
+  .vinyl.playing { animation-play-state: running; }
+
+  .vinyl::after {
+    content: '';
+    position: absolute; inset: 35%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--lavender) 0%, var(--pink) 100%);
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.3);
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .song-cards {
+    display: flex; flex-direction: column; gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .song-card {
+    background: white;
+    border-radius: 16px;
+    padding: 18px 24px;
+    display: flex; align-items: center; gap: 16px;
+    box-shadow: 0 2px 16px rgba(155, 126, 200, 0.08);
+    border: 1px solid rgba(201, 184, 232, 0.2);
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+  }
+
+  .song-card:hover {
+    background: var(--lavender-light);
+    transform: scale(1.01);
+  }
+
+  .song-card.active {
+    background: var(--lavender-light);
+    border-color: var(--lavender-deep);
+  }
+
+  .song-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+
+  .song-icon:nth-child(1) { background: var(--lavender); }
+
+  .song-info { flex: 1; }
+  .song-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem; color: var(--dark); font-weight: 600;
+  }
+  .song-artist { font-size: 0.78rem; color: var(--mid); margin-top: 2px; }
+
+  .play-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--lavender-deep); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .song-card:hover .play-btn { transform: scale(1.1); }
+
+  /* ─── LOVE LETTER ─── */
+  .letter-section {
+    text-align: center;
+  }
+
+  .letter-paper {
+    background: white;
+    border-radius: 24px;
+    padding: 48px 40px;
+    position: relative;
+    box-shadow: 0 8px 48px rgba(155, 126, 200, 0.12);
+    border: 1px solid rgba(201, 184, 232, 0.2);
+    overflow: hidden;
+  }
+
+  .letter-paper::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--lavender-deep), var(--pink-deep), var(--yellow-warm));
+  }
+
+  .letter-corner {
+    position: absolute; font-size: 1.5rem; opacity: 0.15;
+  }
+  .letter-corner:nth-child(1) { top: 16px; right: 20px; }
+  .letter-corner:nth-child(2) { bottom: 16px; left: 20px; }
+
+  .letter-greeting {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--lavender-deep);
+    margin-bottom: 20px;
+  }
+
+  .letter-body {
+    font-size: 1rem;
+    line-height: 1.9;
+    color: var(--mid);
+    margin-bottom: 32px;
+    text-align: left;
+  }
+
+  .letter-body p { margin-bottom: 14px; }
+
+  .letter-sign {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--dark);
+    text-align: right;
+  }
+
+  /* ─── FOOTER WISH ─── */
+  .wish-section {
+    text-align: center;
+    padding: 100px 24px;
+    background: linear-gradient(160deg, var(--lavender-light) 0%, var(--yellow) 50%, var(--pink) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wish-section::before {
+    content: '🎂';
+    position: absolute; font-size: 20rem;
+    opacity: 0.04; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .wish-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 8vw, 4rem);
+    color: var(--dark);
+    margin-bottom: 16px;
+    line-height: 1.15;
+  }
+
+  .wish-sub {
+    font-size: 1rem;
+    color: var(--mid);
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .confetti-btn {
+    display: inline-block;
+    margin-top: 40px;
+    background: var(--dark);
+    color: white;
+    border: none;
+    padding: 16px 40px;
+    border-radius: 100px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 24px rgba(42, 31, 53, 0.25);
+  }
+
+  .confetti-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(42, 31, 53, 0.3);
+  }
+
+  /* ─── SCROLL ANIMATIONS ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ ENVELOPE SCREEN ═══ -->
+<div id="envelope-screen">
+  <div class="envelope-wrap" onclick="openEnvelope()">
+    <div class="envelope">
+      <div class="envelope-flap"></div>
+      <div class="envelope-left"></div>
+      <div class="envelope-right"></div>
+      <div class="envelope-bottom"></div>
+      <div class="envelope-heart">💌</div>
+    </div>
+    <p class="envelope-label">A little something for Elly</p>
+    <p class="tap-hint">Tap to open ✨</p>
+  </div>
+</div>
+
+<!-- ═══ MAIN CONTENT ═══ -->
+<div id="main">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div id="decos"></div>
+    <div class="hero-content">
+      <div class="birthday-tag">🎂 Happy Birthday</div>
+      <h1 class="hero-name">Elly</h1>
+      <p class="hero-sub">Today the world is a little more beautiful<br>because you're in it 🌸</p>
+      <div class="scroll-hint">
+        <span>Scroll for a surprise</span>
+        <div class="scroll-arrow"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHOTOS -->
+  <section>
+    <p class="section-label reveal">Our moments</p>
+    <h2 class="section-title reveal">A few of my<br><em>favourite frames</em></h2>
+    <div class="photos-grid reveal">
+      <div class="photo-card">
+        <div class="photo-inner">
+          <span class="photo-icon">🌅</span>
+          <span class="photo-caption">Our favourite adventure</span>
+          <span class="photo-upload-hint">Add your photo here</span>
+        </div>
+      </div>
+      <div class="photo-card">
+        <div class="photo-inner">
+          <span class="photo-icon">🌸</span>
+          <span class="photo-caption">That spontaneous day</span>
+          <span class="photo-upload-hint">Add your photo here</span>
+        </div>
+      </div>
+      <div class="photo-card">
+        <div class="photo-inner">
+          <span class="photo-icon">🌙</span>
+          <span class="photo-caption">Late night laughs</span>
+          <span class="photo-upload-hint">Add your photo here</span>
+        </div>
+      </div>
+      <div class="photo-card">
+        <div class="photo-inner">
+          <span class="photo-icon">☀️</span>
+          <span class="photo-caption">Golden hour, golden us</span>
+          <span class="photo-upload-hint">Add your photo here</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEMORIES -->
+  <section>
+    <p class="section-label reveal">Things I never want to forget</p>
+    <h2 class="section-title reveal">Our little <em>universe</em></h2>
+
+    <div class="memory-card reveal">
+      <p class="memory-number">Memory 01</p>
+      <p class="memory-text">The first time you made me laugh so hard I couldn't breathe — I knew you were something special. That laugh is still my favourite sound. 🤍</p>
+      <span class="memory-emoji">😂</span>
+    </div>
+
+    <div class="memory-card reveal">
+      <p class="memory-number">Memory 02</p>
+      <p class="memory-text">Every road trip we've taken, you somehow always know exactly what song to play. You've got impeccable music taste, and I'll never admit that enough.</p>
+      <span class="memory-emoji">🎵</span>
+    </div>
+
+    <div class="memory-card reveal">
+      <p class="memory-number">Memory 03</p>
+      <p class="memory-text">That one inside joke that still gets us every. single. time. You know the one. 👀 Never gets old, never will.</p>
+      <span class="memory-emoji">🙈</span>
+    </div>
+
+    <div class="memory-card reveal">
+      <p class="memory-number">Memory 04</p>
+      <p class="memory-text">The quiet moments — watching something together, doing nothing in particular — those are secretly my favourite. With you, ordinary feels extraordinary.</p>
+      <span class="memory-emoji">🌿</span>
+    </div>
+
+    <div class="memory-card reveal">
+      <p class="memory-number">Memory 05</p>
+      <p class="memory-text">You always show up, even when it's hard. The way you care for the people around you is genuinely one of the most beautiful things about you. 🌸</p>
+      <span class="memory-emoji">💐</span>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="music-section">
+    <p class="section-label reveal">The soundtrack</p>
+    <h2 class="section-title reveal">Songs that remind me<br>of <em>you</em></h2>
+
+    <div class="vinyl" id="vinyl" onclick="toggleVinyl()"></div>
+
+    <div class="song-cards reveal">
+      <div class="song-card" onclick="toggleVinyl(this)">
+        <div class="song-icon">🎪</div>
+        <div class="song-info">
+          <div class="song-title">The Greatest Show</div>
+          <div class="song-artist">The Greatest Showman · 2017</div>
+        </div>
+        <div class="play-btn">▶</div>
+      </div>
+      <div class="song-card" onclick="toggleVinyl(this)">
+        <div class="song-icon">🚬</div>
+        <div class="song-info">
+          <div class="song-title">Apocalypse</div>
+          <div class="song-artist">Cigarettes After Sex · 2017</div>
+        </div>
+        <div class="play-btn">▶</div>
+      </div>
+      <div class="song-card" onclick="toggleVinyl(this)">
+        <div class="song-icon">🌊</div>
+        <div class="song-info">
+          <div class="song-title">Blonde</div>
+          <div class="song-artist">Frank Ocean · 2016</div>
+        </div>
+        <div class="play-btn">▶</div>
+      </div>
+    </div>
+    <p style="font-size:0.75rem; color:var(--lavender-deep); opacity:0.7;">Open on Spotify to play 🎧</p>
+  </section>
+
+  <!-- LOVE LETTER -->
+  <section class="letter-section">
+    <p class="section-label reveal">A note from the heart</p>
+    <h2 class="section-title reveal">Just so you <em>know</em></h2>
+
+    <div class="letter-paper reveal">
+      <span class="letter-corner">🌸</span>
+      <span class="letter-corner">✨</span>
+
+      <p class="letter-greeting">To Elly, on your birthday —</p>
+
+      <div class="letter-body">
+        <p>I'm not always great at saying things out loud, so here it is written down instead.</p>
+        <p>You make the everyday feel like something worth remembering. The way you smile when something catches you off guard, the way you say exactly what you mean even when it's hard, the way you make every room feel warmer just by being in it.</p>
+        <p>On your birthday, I just want you to know: I notice all of it. All of you. And I'm so lucky that I do.</p>
+        <p>Here's to another year of you being ridiculously, effortlessly, wonderfully you. 🥂</p>
+      </div>
+
+      <p class="letter-sign">Yours always,<br>with love ❤️</p>
+    </div>
+  </section>
+
+  <!-- WISH -->
+  <div class="wish-section">
+    <h2 class="wish-title">Happy Birthday,<br>Elly 🎂</h2>
+    <p class="wish-sub">May this year bring you everything you deserve — which is a lot, because you deserve the world.</p>
+    <button class="confetti-btn" onclick="burst()">🎉 Celebrate!</button>
+  </div>
+
+</div>
+
+<script>
+  // ── Open envelope ──
+  function openEnvelope() {
+    document.getElementById('envelope-screen').classList.add('gone');
+    const main = document.getElementById('main');
+    setTimeout(() => { main.classList.add('visible'); }, 400);
+    spawnDecos();
+    startReveal();
+  }
+
+  // ── Floating decorations ──
+  function spawnDecos() {
+    const emojis = ['🌸','✨','💜','🌼','🩷','⭐','💫','🎀'];
+    const wrap = document.getElementById('decos');
+    emojis.forEach((e, i) => {
+      const el = document.createElement('div');
+      el.classList.add('floating-deco');
+      el.textContent = e;
+      el.style.left = (10 + Math.random() * 80) + '%';
+      el.style.animationDuration = (12 + Math.random() * 10) + 's';
+      el.style.animationDelay = (i * 1.5) + 's';
+      el.style.fontSize = (1 + Math.random() * 1.5) + 'rem';
+      wrap.appendChild(el);
+    });
+  }
+
+  // ── Scroll reveal ──
+  function startReveal() {
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+  }
+
+  // ── Vinyl spin toggle ──
+  let vinylPlaying = false;
+  function toggleVinyl(card) {
+    vinylPlaying = !vinylPlaying;
+    const vinyl = document.getElementById('vinyl');
+    vinyl.classList.toggle('playing', vinylPlaying);
+    document.querySelectorAll('.song-card').forEach(c => c.classList.remove('active'));
+    if (card && vinylPlaying) card.classList.add('active');
+    const btns = document.querySelectorAll('.play-btn');
+    btns.forEach(b => b.textContent = '▶');
+    if (card && vinylPlaying) {
+      card.querySelector('.play-btn').textContent = '⏸';
+    }
+  }
+
+  // ── Confetti burst ──
+  function burst() {
+    const colors = ['#c9b8e8','#f4b8c8','#f5e6a3','#9b7ec8','#e8809a','#f0d060'];
+    for (let i = 0; i < 60; i++) {
+      const p = document.createElement('div');
+      p.classList.add('particle');
+      const size = 6 + Math.random() * 10;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        left:${20+Math.random()*60}%;
+        bottom:${20+Math.random()*30}%;
+        animation-duration:${1.5+Math.random()*2}s;
+        animation-delay:${Math.random()*0.5}s;
+        border-radius:${Math.random()>0.5?'50%':'4px'};
+      `;
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 4000);
+    }
+  }
+</script>
+</body>
+</html>
